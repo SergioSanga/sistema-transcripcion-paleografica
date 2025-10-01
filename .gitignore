@@ -1,10 +1,21 @@
-# Modelos y checkpoints
-model/checkpoints/
+# Archivos de Keras/TensorFlow grandes
 *.keras
+*.h5
+*.ckpt
 
-# Tensorboard logs y otros logs
+# Logs de entrenamiento
+logs/
 model/logs/
-*.log
+
+# Checkpoints y modelos guardados
+model/checkpoints/
+model/saved_model/
+
+# Eventos de TensorBoard
+*.tfevents*
+
+# Carpeta temporal de líneas
+temp_lines/
 
 # Entornos virtuales
 .venv/
