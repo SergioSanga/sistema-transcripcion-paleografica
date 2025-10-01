@@ -1,0 +1,10 @@
+# Modelos y checkpoints
+model/checkpoints/
+*.keras
+
+# Tensorboard logs y otros logs
+model/logs/
+*.log
+
+# Entornos virtuales
+.venv/
