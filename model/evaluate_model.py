@@ -1,3 +1,5 @@
+import tensorflow as tf
+import numpy as np
 import editdistance
 
 def calculate_cer(reference, hypothesis):
@@ -23,3 +25,29 @@ def calculate_wer(reference, hypothesis):
     distance = editdistance.eval(ref_words, hyp_words)
     wer = distance / ref_len
     return wer
+
+def evaluate_cnn_features(model, test_images):
+    """
+    Evalúa la extracción de características CNN
+    """
+    cnn_layer_outputs = []
+    for layer in model.layers:
+        if isinstance(layer, tf.keras.layers.Conv2D):
+            intermediate_model = tf.keras.Model(inputs=model.input, 
+                                             outputs=layer.output)
+            cnn_layer_outputs.append(intermediate_model.predict(test_images))
+    
+    return cnn_layer_outputs
+
+def evaluate_lstm_sequences(model, test_images):
+    """
+    Evalúa las secuencias LSTM
+    """
+    lstm_outputs = []
+    for layer in model.layers:
+        if isinstance(layer, tf.keras.layers.LSTM):
+            intermediate_model = tf.keras.Model(inputs=model.input, 
+                                             outputs=layer.output)
+            lstm_outputs.append(intermediate_model.predict(test_images))
+    
+    return lstm_outputs

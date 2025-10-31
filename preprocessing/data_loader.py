@@ -218,12 +218,117 @@ def generate_dummy_labels(num_samples, num_classes=80):
     return labels, input_length, label_length
 
 
-def load_images_from_folder(folder_path):
+def load_images_from_folder(folder_path, batch_size=16):
     """FUNCIÓN PRINCIPAL - USA GENERADOR"""
     print("✅ Usando generador eficiente (carga bajo demanda)")
     return PaleographicDataGenerator(
         folder_path,
-        batch_size=8,
+        batch_size=batch_size,
         shuffle=True,
         augment=False
     )
+
+
+class OHGDataLoader:
+    def __init__(self, base_path='data/ohg_dataset/OHG', max_samples=None, max_text_length=128):
+        """
+        Cargador para dataset OHG del siglo XVIII
+        Args:
+            base_path: Ruta al directorio OHG
+            max_samples: Número máximo de muestras a cargar (None = todas)
+            max_text_length: Longitud máxima de texto a procesar
+        """
+        self.base_path = base_path
+        self.img_height = 64
+        self.img_width = 256
+        self.max_samples = max_samples
+        self.max_text_length = max_text_length
+
+    def load_dataset(self, verbose=True):
+        """
+        Carga dataset con imágenes y transcripciones reales
+
+        Returns:
+            images: Array de imágenes normalizadas
+            transcriptions: Lista de transcripciones limpias
+        """
+        images = []
+        transcriptions = []
+
+        img_dir = self.base_path
+        txt_dir = os.path.join(self.base_path, 'TXT')
+
+        if not os.path.exists(txt_dir):
+            raise FileNotFoundError(f"No se encontró directorio de transcripciones: {txt_dir}")
+
+        img_files = sorted([f for f in os.listdir(img_dir) if f.endswith('.jpg')])
+        txt_files = sorted([f for f in os.listdir(txt_dir) if f.endswith('.txt')])
+
+        # Emparejar por nombre base (sin extensión)
+        img_bases = {os.path.splitext(f)[0]: f for f in img_files}
+        txt_bases = {os.path.splitext(f)[0]: f for f in txt_files}
+        common_bases = sorted(set(img_bases.keys()) & set(txt_bases.keys()))
+
+        if not common_bases:
+            raise FileNotFoundError("No se encontraron pares imagen-txt en el dataset OHG")
+
+        # Limitar si se especifica max_samples
+        if self.max_samples:
+            common_bases = common_bases[:self.max_samples]
+
+        if verbose:
+            print(f"🔄 Cargando {len(common_bases)} pares imagen-texto del dataset OHG...")
+
+        loaded_count = 0
+        skipped_count = 0
+
+        for idx, base in enumerate(common_bases):
+            img_path = os.path.join(img_dir, img_bases[base])
+            txt_path = os.path.join(txt_dir, txt_bases[base])
+
+            try:
+                # Cargar imagen
+                img = Image.open(img_path).convert('L')
+                img = img.resize((self.img_width, self.img_height))
+                img = np.array(img) / 255.0
+
+                # Cargar transcripción
+                with open(txt_path, 'r', encoding='utf-8') as f:
+                    text = f.read().strip()
+
+                # Saltar líneas vacías o muy cortas
+                if len(text) < 3:
+                    skipped_count += 1
+                    continue
+
+                images.append(img)
+                transcriptions.append(text)
+                loaded_count += 1
+
+                # Mostrar progreso cada 1000 muestras
+                if verbose and (idx + 1) % 1000 == 0:
+                    print(f"  Procesadas: {idx + 1}/{len(common_bases)}")
+
+            except Exception as e:
+                if verbose:
+                    print(f"⚠️  Error cargando {base}: {str(e)}")
+                skipped_count += 1
+                continue
+
+        images = np.array(images).reshape(-1, self.img_height, self.img_width, 1)
+
+        if verbose:
+            print(f"✅ Dataset OHG cargado:")
+            print(f"   - Muestras cargadas: {loaded_count}")
+            print(f"   - Muestras omitidas: {skipped_count}")
+            print(f"   - Shape imágenes: {images.shape}")
+            print(f"   - Ejemplo transcripción: {transcriptions[0][:80]}...")
+
+        return images, transcriptions
+
+
+def text_to_labels(text, char_to_idx):
+    return [char_to_idx.get(c, 0) for c in text]  # 0 para caracteres desconocidos
+
+data_loader = OHGDataLoader('data/ohg_dataset/OHG')
+images, transcriptions = data_loader.load_dataset()

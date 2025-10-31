@@ -2,32 +2,22 @@ import tensorflow as tf
 import os
 
 # Función para guardar el modelo
-def save_model(model, path="model/saved_model/model.keras"):
+def save_model(model, filepath):
     """
-    Guarda el modelo en formato .keras (nuevo formato recomendado)
-    
-    Args:
-        model: Modelo de Keras para guardar
-        path: Ruta donde guardar el modelo, debe terminar en .keras
+    Guarda el modelo CNN-LSTM
     """
-    # Crear el directorio si no existe
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    
-    model.save(path)
-    print(f"✅ Modelo guardado en {path}")
+    print("💾 Guardando modelo CNN-LSTM...")
+    model.save(filepath)
+    print(f"✅ Modelo guardado en: {filepath}")
 
 # Función para cargar el modelo
-def load_model(path="model/saved_model/model.keras"):
+def load_model(filepath):
     """
-    Carga un modelo guardado
-    
-    Args:
-        path: Ruta al modelo guardado
-    Returns:
-        El modelo cargado
+    Carga el modelo CNN-LSTM
     """
-    model = tf.keras.models.load_model(path, compile=False)
-    print(f"📂 Modelo cargado desde {path}")
+    print("🔄 Cargando modelo CNN-LSTM...")
+    model = tf.keras.models.load_model(filepath)
+    print("✅ Modelo cargado exitosamente")
     return model
 
 # Ejecución directa para pruebas

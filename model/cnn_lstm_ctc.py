@@ -1,40 +1,25 @@
-import os
-os.environ['CUDA_VISIBLE_DEVICES'] = '-1'  # Forzar CPU
 
+# NO FORZAR CPU - Permitir GPU si está disponible
 import tensorflow as tf
 from tensorflow.keras import layers, models, backend as K
+import numpy as np
 
-def ctc_loss_function(y_true, y_pred):
+def create_model(img_height=64, img_width=256, num_channels=1, num_classes=80, rnn_units=128):
     """
-    Función de pérdida CTC personalizada para el modelo híbrido CNN-LSTM
-    Args:
-        y_true: etiquetas verdaderas
-        y_pred: predicciones del modelo
-    Returns:
-        pérdida CTC calculada
+    Arquitectura híbrida CNN-LSTM para HTR
     """
-    return y_pred
-
-def create_model(img_height=64, img_width=256, num_channels=1, num_classes=80):
-    """
-    Crea el modelo híbrido CNN-LSTM.
-    num_classes incluye el símbolo blank de CTC (por eso usamos num_classes-1 en las etiquetas)
-    """
-    # 1. Entrada
+    # Input layers
     input_img = layers.Input(shape=(img_height, img_width, num_channels), name='input_image')
+    labels = layers.Input(shape=(None,), dtype='int32', name='labels')
+    input_length = layers.Input(shape=(1,), dtype='int32', name='input_length')
+    label_length = layers.Input(shape=(1,), dtype='int32', name='label_length')
 
-    # 2. CNN - Extracción de características visuales
-    # Agregar más capas convolucionales
+    # CNN - Extracción de características
     x = layers.Conv2D(32, (3, 3), activation='relu', padding='same')(input_img)
     x = layers.BatchNormalization()(x)
-    x = layers.Conv2D(32, (3, 3), activation='relu', padding='same')(x)  # Capa adicional
-    x = layers.BatchNormalization()(x)
-    x = layers.MaxPooling2D(pool_size=(2, 1))(x)
-    x = layers.Dropout(0.2)(x)  # Regularización
-    
-    # Segundo bloque similar
-    x = layers.Conv2D(64, (3, 3), activation='relu', padding='same')(x)
-    x = layers.BatchNormalization()(x)
+    x = layers.MaxPooling2D(pool_size=(2, 2))(x)
+    x = layers.Dropout(0.2)(x)
+
     x = layers.Conv2D(64, (3, 3), activation='relu', padding='same')(x)
     x = layers.BatchNormalization()(x)
     x = layers.MaxPooling2D(pool_size=(2, 2))(x)
@@ -43,60 +28,38 @@ def create_model(img_height=64, img_width=256, num_channels=1, num_classes=80):
     x = layers.Conv2D(128, (3, 3), activation='relu', padding='same')(x)
     x = layers.BatchNormalization()(x)
     x = layers.MaxPooling2D(pool_size=(2, 2))(x)
+    x = layers.Dropout(0.2)(x)
 
-    # 3. Preparación para LSTM
-    shape = K.int_shape(x)
-    x = layers.Reshape((shape[2], shape[1] * shape[3]))(x)
+    # Preparar para RNN
+    # Después de 3 MaxPooling(2,2): (batch, height/8, width/8, 128)
+    # Reshape a (batch, width/8, height/8 * 128) para secuencia temporal
+    shape = x.shape
+    # Transponer para que width sea la dimensión temporal
+    x = layers.Permute((2, 1, 3))(x)  # (batch, width/8, height/8, 128)
+    new_shape = x.shape
+    x = layers.Reshape(target_shape=(new_shape[1], new_shape[2] * new_shape[3]))(x)
 
-    # 4. LSTM - Procesamiento secuencial
-    # LSTM mejorado
-    x = layers.Bidirectional(
-        layers.LSTM(512, return_sequences=True, 
-                    dropout=0.25,
-                    recurrent_dropout=0.25,
-                    kernel_regularizer=tf.keras.regularizers.L2(0.01))
-    )(x)
-    x = layers.LayerNormalization()(x)  # Normalización adicional
-    
-    # 5. Capa de salida (incluye blank symbol)
-    outputs = layers.Dense(num_classes, activation='softmax', name='dense')(x)
+    # LSTM
+    x = layers.Bidirectional(layers.LSTM(rnn_units, return_sequences=True))(x)
+    x = layers.Bidirectional(layers.LSTM(rnn_units, return_sequences=True))(x)
 
-    # 6. Modelo base
-    model = models.Model(inputs=input_img, outputs=outputs)
+    # Output
+    x = layers.Dense(num_classes, activation='softmax')(x)
 
-    # 7. Configuración CTC
-    labels = layers.Input(name='labels', shape=(None,), dtype='float32')
-    input_length = layers.Input(name='input_length', shape=(1,), dtype='int32')
-    label_length = layers.Input(name='label_length', shape=(1,), dtype='int32')
+    # CTC loss
+    def ctc_lambda_func(args):
+        y_pred, labels, input_length, label_length = args
+        return K.ctc_batch_cost(labels, y_pred, input_length, label_length)
 
-    # Modificar el nombre de la capa Lambda para que coincida con la pérdida
-    loss_out = layers.Lambda(
-        lambda args: K.ctc_batch_cost(args[0], args[1], args[2], args[3]),
-        name='ctc'  # Nombre cambiado a 'ctc'
-    )([labels, outputs, input_length, label_length])
+    loss_out = layers.Lambda(ctc_lambda_func, name='ctc_loss')([x, labels, input_length, label_length])
 
-    # 8. Modelo de entrenamiento
-    model_train = models.Model(
-        inputs=[input_img, labels, input_length, label_length],
-        outputs=loss_out
-    )
+    model = models.Model(inputs=[input_img, labels, input_length, label_length], outputs=loss_out)
 
-    # 9. Compilación mejorada
-    optimizer = tf.keras.optimizers.Adam(
-        learning_rate=0.001,
-        beta_1=0.9,
-        beta_2=0.999,
-        amsgrad=True
-    )
-    
-    # Compilar modelo con función de pérdida nombrada
-    model_train.compile(
+    # Compilar con loss='identity' porque el CTC loss ya está calculado en la Lambda layer
+    # El output del modelo ES la pérdida, por eso usamos lambda y: y
+    model.compile(
         optimizer='adam',
-        loss={'ctc': ctc_loss_function}
+        loss=lambda y_true, y_pred: y_pred  # La pérdida ya está calculada
     )
-    
-    return model, model_train
 
-# Crear y compilar el modelo
-model, model_train = create_model()
-print("✅ Modelo CNN-LSTM con CTC compilado correctamente y listo para entrenamiento.")
+    return model

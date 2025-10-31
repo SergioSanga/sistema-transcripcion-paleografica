@@ -1,3 +1,10 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
 # Archivos de Keras/TensorFlow grandes
 *.keras
 *.h5
@@ -19,3 +26,9 @@ temp_lines/
 
 # Entornos virtuales
 .venv/
+venv/
+env/
+
+# Dataset (opcional, dependiendo del tamaño)
+data/ohg_dataset/*.png
+data/ohg_dataset/*.jpg
