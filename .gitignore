@@ -4,31 +4,48 @@ __pycache__/
 *$py.class
 *.so
 .Python
-
-# Archivos de Keras/TensorFlow grandes
-*.keras
-*.h5
-*.ckpt
-
-# Logs de entrenamiento
-logs/
-model/logs/
-
-# Checkpoints y modelos guardados
-model/checkpoints/
-model/saved_model/
-
-# Eventos de TensorBoard
-*.tfevents*
-
-# Carpeta temporal de líneas
-temp_lines/
-
-# Entornos virtuales
-.venv/
 venv/
 env/
+ENV/
+*.egg-info/
+dist/
+build/
 
-# Dataset (opcional, dependiendo del tamaño)
-data/ohg_dataset/*.png
-data/ohg_dataset/*.jpg
+# Jupyter Notebooks
+.ipynb_checkpoints
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+*.pid
+
+# Datos grandes (no subir datasets completos)
+data/raw/
+data/custom_dataset/
+data/synthetic_dataset/
+
+# Modelos entrenados (muy grandes para Git)
+model/checkpoints/*.keras
+model/saved_model/*.keras
+!model/checkpoints/.gitkeep
+!model/saved_model/.gitkeep
+
+# Experiments (no subir logs de experimentos)
+experiments/
+experiments_*/
+deprecated/
+
+# Outputs temporales
+outputs/
+temp/
+tmp/

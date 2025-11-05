@@ -1,93 +1,205 @@
-# sistema-transcripcion-paleografica
+# Sistema HTR para Manuscritos Paleográficos Coloniales
 
+Sistema de Reconocimiento de Escritura Manuscrita (HTR) para documentos coloniales españoles del siglo XVIII usando CNN-LSTM-CTC.
 
+---
 
-## Getting started
+## Descripción
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Transcripción automática de manuscritos paleográficos del corpus **Old Hispanic Girona (OHG)** con Deep Learning.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+**Objetivo**: CER < 10% usando 15,553 líneas segmentadas de texto colonial español.
 
-## Add your files
+---
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Instalación Rápida
+
+```bash
+# 1. Clonar repositorio
+git clone [url-repo]
+cd tesis-transcripcion
+
+# 2. Crear entorno virtual
+python3 -m venv venv
+source venv/bin/activate
+
+# 3. Instalar dependencias
+pip install -r requirements.txt
+```
+
+---
+
+## Uso
+
+### Entrenar Modelos
+
+```bash
+# Experimento 1: 1,500 líneas (20 min)
+python3 train_isolated_15k.py
+
+# Experimento 2: 3,000 líneas (1h)
+python3 train_exp2_3k.py
+
+# Experimento 3: 5,000 líneas (2h)
+python3 train_exp3_5k.py
+```
+
+### Evaluar Modelos
+
+```bash
+python3 scripts/evaluation/evaluate_experiments.py
+```
+
+---
+
+## Estructura del Proyecto
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/sergiosanga/sistema-transcripcion-paleografica.git
-git branch -M main
-git push -uf origin main
+tesis-transcripcion/
+├── config/                 # Configuraciones
+├── core/                   # Pipeline principal
+├── data/                   # Datasets
+│   └── ohg_dataset/lines/  # 15,553 líneas OHG
+├── docs/                   # Documentación completa
+│   ├── PROYECTO_CRISP-DM_SCRUM.md  # DOCUMENTO MAESTRO
+│   ├── crisp-dm/           # Fases CRISP-DM
+│   ├── sprints/            # Documentos sprints
+│   ├── issues/             # Seguimiento issues
+│   └── guias/              # Guías de uso
+├── logs/                   # Logs organizados
+│   ├── training/           # Entrenamientos
+│   ├── evaluation/         # Evaluaciones
+│   └── experiments/        # Experimentos
+├── model/                  # Modelos y arquitectura
+│   ├── checkpoints/        # Modelos guardados
+│   └── cnn_lstm_ctc.py     # Arquitectura
+├── preprocessing/          # Preprocesamiento datos
+├── scripts/                # Scripts organizados
+│   ├── experiments/        # Scripts experimentos
+│   └── evaluation/         # Scripts evaluación
+├── utils/                  # Utilidades
+├── train_isolated_15k.py   # Experimento 1
+├── train_exp2_3k.py        # Experimento 2
+├── train_exp3_5k.py        # Experimento 3
+└── requirements.txt        # Dependencias
 ```
 
-## Integrate with your tools
+---
 
-- [ ] [Set up project integrations](https://gitlab.com/sergiosanga/sistema-transcripcion-paleografica/-/settings/integrations)
+## Metodología
 
-## Collaborate with your team
+**CRISP-DM + Scrum**
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+| Fase CRISP-DM | Sprint | Estado |
+|---------------|--------|--------|
+| Business Understanding | Sprint 0 | ✅ Completado |
+| Data Understanding | Sprint 1 | ✅ Completado |
+| Data Preparation | Sprint 1 | ✅ Completado |
+| **Modeling** | **Sprint 2** | **🔄 75%** |
+| Evaluation | Sprint 2-3 | ⏳ Pendiente |
+| Deployment | Sprint 3 | ⏸️ Planificado |
 
-## Test and Deploy
+Ver documentación completa: [`docs/PROYECTO_CRISP-DM_SCRUM.md`](docs/PROYECTO_CRISP-DM_SCRUM.md)
 
-Use the built-in continuous integration in GitLab.
+---
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+## Estado Actual
 
-***
+**Sprint 2 - Modelado**: Issue SP-2-T8 (Optimización)
 
-# Editing this README
+| Experimento | Estado | CER | Modelo |
+|-------------|--------|-----|--------|
+| Exp 1 (1.5k) | ✅ Completado | ⏳ | `best_model.keras` |
+| Exp 2 (3k) | 🔄 Entrenando | ⏳ | `best_model_exp2_3k.keras` |
+| Exp 3 (5k) | ⏸️ Listo | ⏳ | `best_model_exp3_5k.keras` |
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+**Seguimiento en tiempo real**: [`docs/issues/SP-2-T8_PROGRESO.md`](docs/issues/SP-2-T8_PROGRESO.md)
 
-## Suggestions for a good README
+---
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## Arquitectura
 
-## Name
-Choose a self-explaining name for your project.
+**CNN-LSTM-CTC**
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+```
+Input (64, 512, 1)
+  ↓
+3x CNN Blocks (32→64→128)
+  + BatchNorm + MaxPool + Dropout
+  ↓
+2x Bidirectional LSTM(128)
+  ↓
+Dense(114) + Softmax + CTC Loss
+```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+**Alfabeto**: 113 caracteres + blank = 114 clases (incluye ñ, tildes, macrones)
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+---
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## Dataset
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+**Old Hispanic Girona (OHG)**
+- 📄 15,553 líneas segmentadas
+- 🖼️ 512x64 px, escala de grises
+- ✏️ Manuscritos españoles s. XVIII
+- 📊 ~45 chars/línea promedio
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+---
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## Documentación
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### Principales
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+- 📘 **[PROYECTO_CRISP-DM_SCRUM.md](docs/PROYECTO_CRISP-DM_SCRUM.md)** - Documento maestro
+- 📊 **[SP-2-T8_PROGRESO.md](docs/issues/SP-2-T8_PROGRESO.md)** - Issue actual
+- 📚 **[RESUMEN_ISSUES.md](docs/issues/RESUMEN_ISSUES.md)** - Todos los issues
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### Guías
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+- 📝 **[COMO_TRANSCRIBIR.md](docs/guias/COMO_TRANSCRIBIR.md)**
+- 🔧 **[GUIA_SEGMENTACION_MANUAL.md](docs/guias/GUIA_SEGMENTACION_MANUAL.md)**
 
-## License
-For open source projects, say how it is licensed.
+---
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+## Tecnologías
+
+- Python 3.10
+- TensorFlow 2.x / Keras
+- NumPy, Pillow
+- Git
+
+---
+
+## Comandos Útiles
+
+```bash
+# Monitorear experimento activo
+tail -f train_exp2_3k.log
+
+# Ver progreso
+grep "Epoch" train_exp2_3k.log | tail -10
+
+# Lanzar Experimento 3
+python3 -u train_exp3_5k.py > train_exp3_5k.log 2>&1 &
+
+# Evaluar modelos
+python3 scripts/evaluation/evaluate_experiments.py
+```
+
+---
+
+## Autor
+
+**Universidad**: [Tu Universidad]
+**Programa**: Licenciatura en Ciencias de la Computación
+**Año**: 2024-2025
+
+---
+
+## Licencia
+
+MIT License
+
+---
+
+**Nota**: Para documentación completa, ver `docs/PROYECTO_CRISP-DM_SCRUM.md`

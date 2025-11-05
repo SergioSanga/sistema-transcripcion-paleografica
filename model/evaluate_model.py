@@ -46,8 +46,62 @@ def evaluate_lstm_sequences(model, test_images):
     lstm_outputs = []
     for layer in model.layers:
         if isinstance(layer, tf.keras.layers.LSTM):
-            intermediate_model = tf.keras.Model(inputs=model.input, 
+            intermediate_model = tf.keras.Model(inputs=model.input,
                                              outputs=layer.output)
             lstm_outputs.append(intermediate_model.predict(test_images))
-    
+
     return lstm_outputs
+
+
+def evaluate_model_detailed(model, images, transcriptions, text_encoder, num_samples=100):
+    """
+    Evalúa el modelo calculando CER y WER en un conjunto de muestras
+
+    Args:
+        model: Modelo entrenado
+        images: Imágenes de validación
+        transcriptions: Transcripciones ground truth
+        text_encoder: Codificador de texto
+        num_samples: Número de muestras a evaluar
+
+    Returns:
+        (cer_avg, wer_avg): Promedios de CER y WER
+    """
+    from utils.text_utils import decode_predictions
+
+    num_samples = min(num_samples, len(images))
+
+    # Obtener predicciones
+    predictions = model.predict(images[:num_samples])
+
+    # Decodificar predicciones
+    decoded_preds = decode_predictions(predictions, text_encoder)
+
+    # Calcular CER y WER para cada muestra
+    cers = []
+    wers = []
+
+    for i in range(num_samples):
+        ref = transcriptions[i]
+        hyp = decoded_preds[i]
+
+        cer = calculate_cer(ref, hyp)
+        wer = calculate_wer(ref, hyp)
+
+        cers.append(cer)
+        wers.append(wer)
+
+        # Mostrar algunos ejemplos
+        if i < 3:
+            print(f"  [{i+1}] Ground truth: '{ref}'")
+            print(f"      Predicción:    '{hyp}'")
+            print(f"      CER: {cer:.4f}, WER: {wer:.4f}")
+
+    # Calcular promedios
+    cer_avg = np.mean(cers) * 100  # Convertir a porcentaje
+    wer_avg = np.mean(wers) * 100
+
+    print(f"\n   CER promedio: {cer_avg:.2f}%")
+    print(f"   WER promedio: {wer_avg:.2f}%")
+
+    return cer_avg, wer_avg

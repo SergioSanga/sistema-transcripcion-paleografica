@@ -4,9 +4,17 @@ import tensorflow as tf
 from tensorflow.keras import layers, models, backend as K
 import numpy as np
 
-def create_model(img_height=64, img_width=256, num_channels=1, num_classes=80, rnn_units=128):
+def create_model(img_height=64, img_width=256, num_channels=1, num_classes=80, rnn_units=128, dropout_rate=0.2):
     """
     Arquitectura híbrida CNN-LSTM para HTR
+
+    Args:
+        img_height: Altura de la imagen
+        img_width: Ancho de la imagen
+        num_channels: Número de canales (1 para escala de grises)
+        num_classes: Número de clases (alfabeto + blank)
+        rnn_units: Unidades en capas LSTM
+        dropout_rate: Tasa de dropout para regularización
     """
     # Input layers
     input_img = layers.Input(shape=(img_height, img_width, num_channels), name='input_image')
@@ -18,17 +26,17 @@ def create_model(img_height=64, img_width=256, num_channels=1, num_classes=80, r
     x = layers.Conv2D(32, (3, 3), activation='relu', padding='same')(input_img)
     x = layers.BatchNormalization()(x)
     x = layers.MaxPooling2D(pool_size=(2, 2))(x)
-    x = layers.Dropout(0.2)(x)
+    x = layers.Dropout(dropout_rate)(x)
 
     x = layers.Conv2D(64, (3, 3), activation='relu', padding='same')(x)
     x = layers.BatchNormalization()(x)
     x = layers.MaxPooling2D(pool_size=(2, 2))(x)
-    x = layers.Dropout(0.2)(x)
+    x = layers.Dropout(dropout_rate)(x)
 
     x = layers.Conv2D(128, (3, 3), activation='relu', padding='same')(x)
     x = layers.BatchNormalization()(x)
     x = layers.MaxPooling2D(pool_size=(2, 2))(x)
-    x = layers.Dropout(0.2)(x)
+    x = layers.Dropout(dropout_rate)(x)
 
     # Preparar para RNN
     # Después de 3 MaxPooling(2,2): (batch, height/8, width/8, 128)
@@ -55,11 +63,7 @@ def create_model(img_height=64, img_width=256, num_channels=1, num_classes=80, r
 
     model = models.Model(inputs=[input_img, labels, input_length, label_length], outputs=loss_out)
 
-    # Compilar con loss='identity' porque el CTC loss ya está calculado en la Lambda layer
-    # El output del modelo ES la pérdida, por eso usamos lambda y: y
-    model.compile(
-        optimizer='adam',
-        loss=lambda y_true, y_pred: y_pred  # La pérdida ya está calculada
-    )
+    # NO compilamos aquí - se compilará externamente con el optimizador configurado
+    # Esto permite mayor flexibilidad en los experimentos
 
     return model
