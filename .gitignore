@@ -33,6 +33,7 @@ Thumbs.db
 data/raw/
 data/custom_dataset/
 data/synthetic_dataset/
+data/ohg_dataset/
 
 # Modelos entrenados (muy grandes para Git)
 model/checkpoints/*.keras
