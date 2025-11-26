@@ -1,0 +1,156 @@
+================================================================================
+   🎯 GUÍA RÁPIDA DEL PROYECTO - POST LIMPIEZA
+================================================================================
+
+📊 ESTADO ACTUAL:
+   ✅ Proyecto organizado y limpio
+   ✅ 22 archivos obsoletos movidos a _obsoletos/
+   ✅ Solo 3 scripts principales en root
+   ✅ Documentación completa y actualizada
+
+📈 PROGRESO: 75% (6/8 componentes completados)
+
+================================================================================
+   🚀 TU PRÓXIMO PASO (HOY/MAÑANA)
+================================================================================
+
+   1. Instalar Tesseract OCR (5 min)
+      https://github.com/UB-Mannheim/tesseract/wiki
+
+   2. Ejecutar transcripción con IA:
+
+      python transcribir_rapido.py
+
+   3. Transcribir 25 líneas más (30-45 min con IA)
+      Meta mínima: 50 líneas totales
+
+================================================================================
+   📁 ARCHIVOS PRINCIPALES (USA ESTOS)
+================================================================================
+
+   ROOT - 3 SCRIPTS:
+
+   [1] transcribir_rapido.py       ← Para transcribir con IA
+   [2] train_custom_document.py    ← Para entrenar modelo
+   [3] verificar_segmentacion.py   ← Para verificar calidad
+
+   DOCUMENTACIÓN - 12 ARCHIVOS:
+
+   • INICIO_AQUI.md                      ← [LEER PRIMERO]
+   • README.md                           ← Documentación técnica
+   • INSTRUCCIONES_TRANSCRIPCION.md      ← Guía completa transcripción
+   • RESUMEN_PROYECTO_ACTUALIZADO.md     ← Estado del proyecto
+   • ESTRUCTURA_PROYECTO.md              ← Organización completa
+   • CAMBIOS_REALIZADOS.md               ← Limpieza realizada
+   • PLAN_LIMPIEZA.md                    ← Plan ejecutado
+   • GUIA_RAPIDA.txt                     ← Este archivo
+
+================================================================================
+   📂 CARPETAS IMPORTANTES
+================================================================================
+
+   data/
+   ├── raw/                    ← 6 imágenes originales
+   └── custom_dataset/
+       ├── images/             ← 25 líneas segmentadas
+       └── transcriptions/     ← 25 transcripciones (agregar más)
+
+   model/                      ← Arquitectura CNN-LSTM-CTC
+   preprocessing/              ← Scripts de segmentación
+   docs/                       ← Documentación completa
+   _obsoletos/                 ← 22 archivos viejos (NO USAR)
+
+================================================================================
+   ✅ CHECKLIST INMEDIATO
+================================================================================
+
+   HOY:
+   [ ] Instalar Tesseract OCR
+   [ ] Probar: python transcribir_rapido.py
+   [ ] Familiarizarte con el flujo
+
+   MAÑANA:
+   [ ] Transcribir hasta 50 líneas totales
+   [ ] Ejecutar: python train_custom_document.py
+   [ ] Dejar entrenando (4-6 horas)
+
+   ESTA SEMANA:
+   [ ] Transcribir hasta 100 líneas (ideal)
+   [ ] Re-entrenar con más datos
+   [ ] Evaluar modelo: python model/evaluate_model.py
+   [ ] Documentar resultados
+
+================================================================================
+   📊 PROGRESO HACIA METAS
+================================================================================
+
+   Transcripción:  [████░░░░░░] 25/100 líneas (25%)
+
+   Meta mínima:    50 líneas  → CER ~15-20%
+   Meta ideal:     100 líneas → CER < 10% ✅
+
+================================================================================
+   ⚠️ IMPORTANTE: NO USAR
+================================================================================
+
+   ❌ _obsoletos/               ← Archivos viejos con OHG
+   ❌ train_12k_local.py        ← Movido a obsoletos
+   ❌ train_exp*.py             ← Movidos a obsoletos
+   ❌ data/ohg_dataset/         ← No existe (fue eliminado)
+
+   Razón: Trabajaban con dataset OHG (transcripciones incorrectas)
+   Resultado: CER 76% (inutilizable)
+
+   Solución: Trabajar SOLO con data/raw (transcripciones manuales correctas)
+
+================================================================================
+   🎯 TICKETS/ISSUES - ESTADO
+================================================================================
+
+   ✅ #1: Corpus organizado (6 documentos)
+   🔄 #2: Transcripciones (25/100 líneas) ← EN PROGRESO
+   ✅ #3: Preprocesamiento (269 líneas segmentadas)
+   ✅ #4: División datos (70/15/15)
+   ✅ #5: Arquitectura CNN-LSTM-CTC
+   ✅ #6: Configuración entrenamiento
+   ❌ #7: Entrenamiento OHG (descartar)
+   ❌ SP-2-T8: Optimización OHG (descartar)
+
+   Estado: 6/8 completados para data/raw (75%)
+
+================================================================================
+   🔥 COMANDO MÁS IMPORTANTE
+================================================================================
+
+   python transcribir_rapido.py
+
+   Este es tu próximo paso. Todo lo demás viene después.
+
+================================================================================
+   📖 PARA MÁS INFORMACIÓN
+================================================================================
+
+   • Guía de inicio:      INICIO_AQUI.md
+   • Guía transcripción:  INSTRUCCIONES_TRANSCRIPCION.md
+   • Estado completo:     RESUMEN_PROYECTO_ACTUALIZADO.md
+   • Estructura:          ESTRUCTURA_PROYECTO.md
+   • README técnico:      README.md
+
+================================================================================
+   ⏱️ TIEMPO RESTANTE ESTIMADO
+================================================================================
+
+   Transcripción:     1-3 horas (con IA)
+   Entrenamiento:     4-6 horas (CPU, segundo plano)
+   Evaluación:        30 minutos
+   Documentación:     2-3 horas
+
+   TOTAL: ~2-4 días de trabajo efectivo hasta terminar tesis
+
+================================================================================
+
+Última actualización: Noviembre 10, 2025
+Limpieza completada: 22 archivos movidos a _obsoletos/
+Proyecto: Limpio, organizado y listo para continuar
+
+================================================================================

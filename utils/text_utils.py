@@ -33,7 +33,7 @@ class TextEncoder:
 
     def clean_text(self, text):
         """
-        Limpia texto de marcas especiales del dataset OHG
+        Limpia texto de marcas especiales
         Mantiene solo el contenido transcrito
         """
         # Remover marcas especiales como $pag:, $tip:, $ant:, etc.
@@ -167,9 +167,9 @@ if __name__ == "__main__":
     print("🧪 Testing TextEncoder\n")
 
     # Test 1: Limpieza de texto
-    text_ohg = "$pag:104 en segundo lugar confrontada. $tip:Venta"
-    cleaned = encoder.clean_text(text_ohg)
-    print(f"Original: {text_ohg}")
+    text_ejemplo = "$pag:104 en segundo lugar confrontada. $tip:Venta"
+    cleaned = encoder.clean_text(text_ejemplo)
+    print(f"Original: {text_ejemplo}")
     print(f"Limpio:   {cleaned}\n")
 
     # Test 2: Codificación

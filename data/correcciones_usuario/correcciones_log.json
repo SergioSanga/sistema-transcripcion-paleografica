@@ -1,0 +1,40 @@
+{
+  "correcciones": [
+    {
+      "timestamp": "2025-11-24T15:39:48.149113",
+      "imagen_path": "interfaz\\temp\\lineas\\doc_8\\linea_002.png",
+      "texto_original": "De areqa. Dre",
+      "texto_corregido": "De areqa. Dre T",
+      "fue_corregido": true,
+      "metadata": {
+        "documento": "ALP-EC C. 129 CT. 1_1.jpg"
+      }
+    },
+    {
+      "timestamp": "2025-11-24T15:39:57.825894",
+      "imagen_path": "interfaz\\temp\\lineas\\doc_8\\linea_002.png",
+      "texto_original": "De areqa. Dre",
+      "texto_corregido": "De areqa. Dre T",
+      "fue_corregido": true,
+      "metadata": {
+        "documento": "ALP-EC C. 129 CT. 1_1.jpg",
+        "linea": 2
+      }
+    },
+    {
+      "timestamp": "2025-11-24T15:42:26.675500",
+      "imagen_path": "interfaz\\temp\\lineas\\doc_8\\linea_018.png",
+      "texto_original": "ponde en Dn Salvador cono haver",
+      "texto_corregido": "o me diere aun p satisfacerlote como fuese v",
+      "fue_corregido": true,
+      "metadata": {
+        "documento": "ALP-EC C. 129 CT. 1_1.jpg",
+        "linea": 18
+      }
+    }
+  ],
+  "stats": {
+    "total": 3,
+    "corregidas": 3
+  }
+}

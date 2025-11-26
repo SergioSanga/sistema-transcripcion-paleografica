@@ -1,205 +1,213 @@
-# Sistema HTR para Manuscritos Paleográficos Coloniales
+# 📜 Sistema de Transcripción Paleográfica - TrOCR
 
-Sistema de Reconocimiento de Escritura Manuscrita (HTR) para documentos coloniales españoles del siglo XVIII usando CNN-LSTM-CTC.
-
----
-
-## Descripción
-
-Transcripción automática de manuscritos paleográficos del corpus **Old Hispanic Girona (OHG)** con Deep Learning.
-
-**Objetivo**: CER < 10% usando 15,553 líneas segmentadas de texto colonial español.
+Sistema híbrido de reconocimiento de escritura manuscrita (HTR) para documentos coloniales españoles del siglo XVIII utilizando **TrOCR**, **CNN** y **LSTM**.
 
 ---
 
-## Instalación Rápida
+## 🚀 Inicio Rápido
+
+### 1. Instalar Dependencias
 
 ```bash
-# 1. Clonar repositorio
-git clone [url-repo]
-cd tesis-transcripcion
-
-# 2. Crear entorno virtual
-python3 -m venv venv
-source venv/bin/activate
-
-# 3. Instalar dependencias
 pip install -r requirements.txt
 ```
 
----
-
-## Uso
-
-### Entrenar Modelos
+### 2. Ejecutar Sistema de Transcripción
 
 ```bash
-# Experimento 1: 1,500 líneas (20 min)
-python3 train_isolated_15k.py
-
-# Experimento 2: 3,000 líneas (1h)
-python3 train_exp2_3k.py
-
-# Experimento 3: 5,000 líneas (2h)
-python3 train_exp3_5k.py
+python ejecutar_sistema.py
 ```
 
-### Evaluar Modelos
+### 3. Evaluar el Modelo Actual
 
 ```bash
-python3 scripts/evaluation/evaluate_experiments.py
+python evaluar_modelo.py
 ```
 
----
+Evalúa el rendimiento del modelo TrOCR con tus **336 líneas transcritas**.
 
-## Estructura del Proyecto
-
-```
-tesis-transcripcion/
-├── config/                 # Configuraciones
-├── core/                   # Pipeline principal
-├── data/                   # Datasets
-│   └── ohg_dataset/lines/  # 15,553 líneas OHG
-├── docs/                   # Documentación completa
-│   ├── PROYECTO_CRISP-DM_SCRUM.md  # DOCUMENTO MAESTRO
-│   ├── crisp-dm/           # Fases CRISP-DM
-│   ├── sprints/            # Documentos sprints
-│   ├── issues/             # Seguimiento issues
-│   └── guias/              # Guías de uso
-├── logs/                   # Logs organizados
-│   ├── training/           # Entrenamientos
-│   ├── evaluation/         # Evaluaciones
-│   └── experiments/        # Experimentos
-├── model/                  # Modelos y arquitectura
-│   ├── checkpoints/        # Modelos guardados
-│   └── cnn_lstm_ctc.py     # Arquitectura
-├── preprocessing/          # Preprocesamiento datos
-├── scripts/                # Scripts organizados
-│   ├── experiments/        # Scripts experimentos
-│   └── evaluation/         # Scripts evaluación
-├── utils/                  # Utilidades
-├── train_isolated_15k.py   # Experimento 1
-├── train_exp2_3k.py        # Experimento 2
-├── train_exp3_5k.py        # Experimento 3
-└── requirements.txt        # Dependencias
-```
-
----
-
-## Metodología
-
-**CRISP-DM + Scrum**
-
-| Fase CRISP-DM | Sprint | Estado |
-|---------------|--------|--------|
-| Business Understanding | Sprint 0 | ✅ Completado |
-| Data Understanding | Sprint 1 | ✅ Completado |
-| Data Preparation | Sprint 1 | ✅ Completado |
-| **Modeling** | **Sprint 2** | **🔄 75%** |
-| Evaluation | Sprint 2-3 | ⏳ Pendiente |
-| Deployment | Sprint 3 | ⏸️ Planificado |
-
-Ver documentación completa: [`docs/PROYECTO_CRISP-DM_SCRUM.md`](docs/PROYECTO_CRISP-DM_SCRUM.md)
-
----
-
-## Estado Actual
-
-**Sprint 2 - Modelado**: Issue SP-2-T8 (Optimización)
-
-| Experimento | Estado | CER | Modelo |
-|-------------|--------|-----|--------|
-| Exp 1 (1.5k) | ✅ Completado | ⏳ | `best_model.keras` |
-| Exp 2 (3k) | 🔄 Entrenando | ⏳ | `best_model_exp2_3k.keras` |
-| Exp 3 (5k) | ⏸️ Listo | ⏳ | `best_model_exp3_5k.keras` |
-
-**Seguimiento en tiempo real**: [`docs/issues/SP-2-T8_PROGRESO.md`](docs/issues/SP-2-T8_PROGRESO.md)
-
----
-
-## Arquitectura
-
-**CNN-LSTM-CTC**
-
-```
-Input (64, 512, 1)
-  ↓
-3x CNN Blocks (32→64→128)
-  + BatchNorm + MaxPool + Dropout
-  ↓
-2x Bidirectional LSTM(128)
-  ↓
-Dense(114) + Softmax + CTC Loss
-```
-
-**Alfabeto**: 113 caracteres + blank = 114 clases (incluye ñ, tildes, macrones)
-
----
-
-## Dataset
-
-**Old Hispanic Girona (OHG)**
-- 📄 15,553 líneas segmentadas
-- 🖼️ 512x64 px, escala de grises
-- ✏️ Manuscritos españoles s. XVIII
-- 📊 ~45 chars/línea promedio
-
----
-
-## Documentación
-
-### Principales
-
-- 📘 **[PROYECTO_CRISP-DM_SCRUM.md](docs/PROYECTO_CRISP-DM_SCRUM.md)** - Documento maestro
-- 📊 **[SP-2-T8_PROGRESO.md](docs/issues/SP-2-T8_PROGRESO.md)** - Issue actual
-- 📚 **[RESUMEN_ISSUES.md](docs/issues/RESUMEN_ISSUES.md)** - Todos los issues
-
-### Guías
-
-- 📝 **[COMO_TRANSCRIBIR.md](docs/guias/COMO_TRANSCRIBIR.md)**
-- 🔧 **[GUIA_SEGMENTACION_MANUAL.md](docs/guias/GUIA_SEGMENTACION_MANUAL.md)**
-
----
-
-## Tecnologías
-
-- Python 3.10
-- TensorFlow 2.x / Keras
-- NumPy, Pillow
-- Git
-
----
-
-## Comandos Útiles
+### 4. Entrenar Modelo Mejorado (Fine-Tuning)
 
 ```bash
-# Monitorear experimento activo
-tail -f train_exp2_3k.log
+python entrenar_modelo.py
+```
 
-# Ver progreso
-grep "Epoch" train_exp2_3k.log | tail -10
+Mejora el modelo con tus transcripciones corregidas.
 
-# Lanzar Experimento 3
-python3 -u train_exp3_5k.py > train_exp3_5k.log 2>&1 &
+---
 
-# Evaluar modelos
-python3 scripts/evaluation/evaluate_experiments.py
+## 📊 Estado Actual
+
+| Componente | Estado | Descripción |
+|------------|--------|-------------|
+| **HTR** | ✅ | TrOCR (Vision Transformer + RoBERTa) |
+| **CNN** | ✅ | Preprocesador 3 capas (38K params) |
+| **LSTM** | ✅ | Procesador secuencial (ventana 5 líneas) |
+| **Transcripciones** | ✅ | **336 líneas transcritas** |
+| **Base de Datos** | ✅ | SQLite con historial |
+| **Interfaz Gráfica** | ✅ | Tkinter GUI completa |
+| **Modelo Fine-Tuned** | ✅ | `models/modelo_paleografia_final/` |
+| **Segmentación** | ✅ | Detección por contornos adaptativos |
+
+**Sistema completamente funcional y listo para usar** 🎉
+
+---
+
+## 📁 Estructura del Proyecto
+
+```
+sistema-transcripcion-paleografica-1/
+│
+├── 📝 SCRIPTS PRINCIPALES
+│   ├── ejecutar_sistema.py            ← [1] Lanzar interfaz gráfica
+│   ├── evaluar_modelo.py              ← [2] Evaluar rendimiento (CER)
+│   └── entrenar_modelo.py             ← [3] Fine-tuning con tus datos
+│
+├── 📂 interfaz/
+│   ├── app_hibrida.py                 ← Interfaz Tkinter principal
+│   ├── utils/
+│   │   ├── segmentador.py             ← Segmentación por contornos
+│   │   ├── transcriptor_trocr.py      ← HTR con TrOCR
+│   │   └── preprocesador_cnn.py       ← CNN (38K) + LSTM
+│   └── database/
+│       ├── db_manager.py              ← Gestor SQLite
+│       └── transcripciones.db         ← 336 líneas transcritas
+│
+├── 📂 models/
+│   └── modelo_paleografia_final/      ← Modelo TrOCR fine-tuneado
+│
+├── 📂 data/
+│   ├── documentos/                    ← Documentos cargados
+│   └── lineas_segmentadas/            ← Líneas extraídas
+│
+├── 📄 ARQUITECTURA_TESIS.md           ← Documentación técnica completa
+├── 📄 README.md                       ← Este archivo
+└── 📄 requirements.txt                ← Dependencias Python
 ```
 
 ---
 
-## Autor
+## 🧠 Arquitectura
 
-**Universidad**: [Tu Universidad]
-**Programa**: Licenciatura en Ciencias de la Computación
-**Año**: 2024-2025
+### Pipeline Completo HTR + CNN + LSTM
+
+```
+DOCUMENTO PALEOGRÁFICO
+    ↓
+[CNN] Preprocesamiento (38K params)
+    • Conv2D(32) + BatchNorm + ReLU
+    • Conv2D(64) + BatchNorm + ReLU
+    • Conv2D(32) + BatchNorm + ReLU
+    • Skip Connection (Residual)
+    ↓
+[SEGMENTACIÓN] Contornos Adaptativos
+    • Detección componentes conectados
+    • Agrupación vertical (proximidad)
+    • Bounding boxes dinámicos
+    ↓
+[HTR - TrOCR] Transcripción
+    • Vision Transformer (Encoder)
+    • RoBERTa (Decoder)
+    • Beam Search (4 beams)
+    ↓
+[LSTM] Post-procesamiento Secuencial
+    • Ventana contexto: 5 líneas
+    • Memoria histórica
+    • Corrección contextual
+    ↓
+TRANSCRIPCIÓN FINAL
+```
+
+**Detalles completos**: [ARQUITECTURA_TESIS.md](ARQUITECTURA_TESIS.md)
 
 ---
 
-## Licencia
+## 📊 Rendimiento Esperado
 
-MIT License
+| Métrica | Con Modelo Base | Después de Fine-Tuning |
+|---------|-----------------|------------------------|
+| **CER** | 30-50% | 10-20% |
+| **Confianza** | 40-60% | 70-90% |
+| **Líneas correctas** | 20-40% | 70-85% |
+
+**Nota**: Con 336 líneas transcritas, puedes mejorar significativamente el modelo.
 
 ---
 
-**Nota**: Para documentación completa, ver `docs/PROYECTO_CRISP-DM_SCRUM.md`
+## 🎯 Flujo de Trabajo Recomendado
+
+### Primera Vez (Evaluación):
+
+1. **Ejecuta**: `python ejecutar_sistema.py` → Carga documentos
+2. **Segmenta**: Divide en líneas
+3. **Transcribe**: Automáticamente con TrOCR
+4. **Evalúa**: `python evaluar_modelo.py` → Mide CER actual
+
+### Si CER > 30% (Mejorar Modelo):
+
+1. **Corrige**: Transcripciones en la interfaz (marca como "Revisado")
+2. **Entrena**: `python entrenar_modelo.py` → Fine-tuning (2-4 horas)
+3. **Re-evalúa**: `python evaluar_modelo.py` → Verifica mejora
+4. **Itera**: Repite hasta CER < 20%
+
+---
+
+## 📖 Documentación
+
+- **📘 Arquitectura completa**: [ARQUITECTURA_TESIS.md](ARQUITECTURA_TESIS.md)
+- **📄 Código fuente documentado**: Ver `interfaz/` y comentarios
+
+---
+
+## 🛠️ Tecnologías
+
+- **Python 3.8+**
+- **TensorFlow 2.13+** (CNN)
+- **PyTorch 2.0+** (TrOCR)
+- **Transformers 4.30+** (HuggingFace)
+- **OpenCV 4.8+** (Segmentación)
+- **Tkinter** (GUI)
+- **SQLite** (Base de datos)
+
+---
+
+## ⚡ Próximos Pasos
+
+1. **Evalúa el modelo actual**:
+   ```bash
+   python evaluar_modelo.py
+   ```
+
+2. **Si CER > 30%, entrena**:
+   ```bash
+   python entrenar_modelo.py
+   ```
+
+3. **Transcribe nuevos documentos**:
+   ```bash
+   python ejecutar_sistema.py
+   ```
+
+---
+
+## 📚 Para la Tesis
+
+✅ **Cumple con todos los requisitos del título**:
+- HTR: TrOCR (Vision Transformer + RoBERTa)
+- CNN: Preprocesador 3 capas (38,081 parámetros)
+- LSTM: Procesamiento secuencial contextual (5 líneas)
+
+📊 **Datos disponibles**:
+- 336 líneas transcritas manualmente
+- Base de datos con historial de correcciones
+- Modelo fine-tuneado para paleografía
+
+🎓 **Documentación completa**:
+- Arquitectura técnica detallada
+- Código fuente comentado
+- Scripts de evaluación y entrenamiento
+
+---
+
+**Última actualización:** Noviembre 24, 2025
+**Estado:** Sistema completamente funcional - Listo para evaluación y mejora continua
