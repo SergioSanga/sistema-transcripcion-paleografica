@@ -1,5 +1,16 @@
 # Sistema HTR para Manuscritos Paleográficos Coloniales
 
+> **English overview.** This research project explores assisted transcription of 18th-century Spanish colonial handwriting using a CNN–LSTM–CTC recognition pipeline. Training and evaluation scripts live in this repository; the target character error rate below is a research goal, not a claimed result. See the [portfolio case study](https://sergiosanga.github.io/en/projects/manuscripts/) for architecture and actual training curves.
+
+```mermaid
+flowchart LR
+  Image[Line image] --> Prep[Preprocessing]
+  Prep --> CNN[CNN features]
+  CNN --> LSTM[Sequence model]
+  LSTM --> CTC[CTC decoding]
+  CTC --> Text[Transcription]
+```
+
 Sistema de Reconocimiento de Escritura Manuscrita (HTR) para documentos coloniales españoles del siglo XVIII usando CNN-LSTM-CTC.
 
 ---
@@ -16,8 +27,8 @@ Transcripción automática de manuscritos paleográficos del corpus **Old Hispan
 
 ```bash
 # 1. Clonar repositorio
-git clone [url-repo]
-cd tesis-transcripcion
+git clone https://github.com/SergioSanga/sistema-transcripcion-paleografica.git
+cd sistema-transcripcion-paleografica
 
 # 2. Crear entorno virtual
 python3 -m venv venv
